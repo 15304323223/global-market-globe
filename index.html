@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>全球市场传导地球 · Global Market Transmission Globe</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ 顶部：情景输入 ============ -->
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-glyph" viewBox="0 0 44 44" aria-hidden="true">
+        <circle cx="22" cy="22" r="16.5" fill="none" stroke="currentColor" stroke-width="1" opacity=".55"/>
+        <ellipse cx="22" cy="22" rx="7" ry="16.5" fill="none" stroke="currentColor" stroke-width=".8" opacity=".4"/>
+        <path d="M5.5 22h33M8 13h28M8 31h28" fill="none" stroke="currentColor" stroke-width=".8" opacity=".35"/>
+        <circle cx="31" cy="13.5" r="2.6" fill="currentColor" opacity=".9"/>
+        <path d="M31 13.5Q20 8 12 25" fill="none" stroke="currentColor" stroke-width="1" opacity=".7" stroke-dasharray="2 2"/>
+      </svg>
+      <div class="brand-text">
+        <h1>全球市场传导地球</h1>
+        <p>GLOBAL MARKET TRANSMISSION GLOBE <span>/</span> 宏观冲击的跨市场路径模拟</p>
+      </div>
+    </div>
+
+    <div class="input-zone">
+      <div class="input-row">
+        <span class="input-lead">情景</span>
+        <input id="scenarioInput" type="text" autocomplete="off" spellcheck="false"
+               placeholder="描述你想探索的情景，例如：美联储大幅降息 50bp / 油价下跌 25%" />
+        <button id="parseBtn" class="primary-btn">解析并预览</button>
+      </div>
+      <div class="examples" id="examples">
+        <span>试试</span>
+        <button class="chip" data-text="美联储降息 50bp">美联储降息 50bp</button>
+        <button class="chip" data-text="油价下跌 25%">油价下跌 25%</button>
+        <button class="chip" data-text="AI 资本开支大幅扩张">AI 资本开支大幅扩张</button>
+        <button class="chip" data-text="关税小幅上升">关税小幅上升</button>
+      </div>
+      <div id="recognition" class="recognition" hidden></div>
+    </div>
+
+    <div class="top-actions">
+      <span class="sim-badge"><i></i>模拟结果 · 非实时行情</span>
+      <button id="modelBtn" class="ghost-btn">模型说明</button>
+    </div>
+  </header>
+
+  <!-- ============ 主区：左面板 / 地球 / 右面板 ============ -->
+  <main class="workspace">
+
+    <aside class="panel left-panel">
+      <div class="panel-head">
+        <span class="step">01</span>
+        <div><h2>选择宏观情景</h2><p>事件源与四类传导渠道</p></div>
+      </div>
+
+      <div id="scenarioList" class="scenario-list"></div>
+
+      <div class="soft-divider"></div>
+
+      <div class="section-label">当前情景 · 冲击构成</div>
+      <div id="scenarioDetail" class="scenario-detail"></div>
+
+      <div class="soft-divider"></div>
+
+      <div class="section-label">传导渠道图例</div>
+      <div id="channelLegend" class="channel-legend"></div>
+
+      <div class="left-foot">
+        面板为地球留出主要视觉空间。<br />
+        所有数值由预设因子模型生成，仅用于解释传导机制。
+      </div>
+    </aside>
+
+    <section class="stage" id="stage">
+      <div class="stage-vignette"></div>
+      <div class="label-layer" id="labels"></div>
+
+      <div class="stage-hud">
+        <div class="hud-scenario" id="hudScenario">主要央行降息</div>
+        <div class="hud-phase" id="hudPhase">事件触发</div>
+      </div>
+
+      <div class="stage-tools">
+        <button id="zoomIn" title="放大">＋</button>
+        <button id="zoomOut" title="缩小">−</button>
+        <button id="resetView" title="重置视角与选择">⟲</button>
+      </div>
+
+      <div class="stage-tip">拖动旋转 · 滚轮缩放 · 点击节点下钻 · 拖动底部进度可手动探索</div>
+      <div class="stage-scale"><span></span><span></span><span></span><span></span></div>
+    </section>
+
+    <aside class="panel right-panel" id="rightPanel">
+      <div class="panel-head">
+        <span class="step">02</span>
+        <div><h2>市场 → 板块 → 个股</h2><p>模拟响应与贡献拆分</p></div>
+      </div>
+      <div id="drillContent" class="drill-content"></div>
+      <div class="right-foot">
+        <span class="foot-dot"></span> 数值随传导进度逐步显现；点击任一层级可高亮对应路径。
+      </div>
+    </aside>
+  </main>
+
+  <!-- ============ 底部：播放与强度 ============ -->
+  <footer class="bottombar">
+    <div class="transport">
+      <button id="playBtn" class="play-btn" title="播放 / 暂停"><span class="ico-pause"></span></button>
+      <button id="replayBtn" class="icon-btn" title="回放">↺</button>
+      <div class="time-read">
+        <span id="timeNow" class="mono">T+00.0s</span>
+        <span class="time-sep">/</span>
+        <span class="mono dim">T+14.0s</span>
+      </div>
+    </div>
+
+    <div class="progress-zone">
+      <div class="progress-top">
+        <span id="phaseLabel">事件触发</span>
+        <span id="progressPct" class="mono">0%</span>
+      </div>
+      <input id="progress" class="range progress-range" type="range" min="0" max="1000" value="0" step="1" />
+      <div class="progress-ticks"><span>事件源</span><span>一阶传导</span><span>二阶扩散</span><span>再定价</span><span>完成</span></div>
+    </div>
+
+    <div class="controls-zone">
+      <div class="intensity">
+        <div class="ctl-label">冲击强度 <span id="intensityVal" class="mono">×1.00</span></div>
+        <input id="intensity" class="range" type="range" min="35" max="200" value="100" step="1" />
+      </div>
+      <div class="speed">
+        <div class="ctl-label">播放速度</div>
+        <div class="speed-seg" id="speedSeg">
+          <button data-speed="0.5">0.5×</button>
+          <button data-speed="1" class="active">1×</button>
+          <button data-speed="2">2×</button>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ============ 模型说明弹层 ============ -->
+<div id="modelModal" class="modal" hidden>
+  <div class="modal-backdrop" data-close="1"></div>
+  <div class="modal-card">
+    <div class="modal-head">
+      <div><span class="step">i</span><h2>模拟模型说明</h2></div>
+      <button class="modal-close" data-close="1">×</button>
+    </div>
+    <div class="modal-body">
+      <p class="disclaimer">本页全部涨跌幅为<strong>预设情景模拟结果</strong>，不是实时行情、不构成任何投资建议。市场与个股使用真实名称，数字用于解释传导机制。</p>
+
+      <h3>1 · 四类因子冲击</h3>
+      <p>每个宏观情景被拆成 4 个带符号的因子冲击 <code>A<sub>f</sub></code>：利率与流动性、大宗商品与通胀、科技与资本开支、贸易与供应链。反向情景（如加息、油价下跌）为正向情景的系数整体取反。</p>
+
+      <h3>2 · 三层响应公式</h3>
+      <div class="formula">
+        <div><span>市场</span><code>ΔM = k · Σ ( A<sub>f</sub> × β<sub>市场,f</sub> )</code></div>
+        <div><span>板块</span><code>ΔS = 0.30·ΔM + 0.85·k · Σ ( A<sub>f</sub> × β<sub>板块,f</sub> )</code></div>
+        <div><span>个股</span><code>ΔK = 0.22·ΔM + 0.58·ΔS + k · Σ ( A<sub>f</sub> × β<sub>特质,f</sub> )</code></div>
+      </div>
+      <p><code>k</code> 为底部「冲击强度」系数（0.35–2.00）。所有 β 为固定预设值，可在右侧面板逐层查看；贡献拆分各项之和等于该层模拟变化（面板数值保留两位小数，末位可能有 0.01 的舍入差）。</p>
+
+      <h3>3 · 传导路径与时间</h3>
+      <p>13 个金融中心构成一棵四跳传导树。光点按预设时间沿大圆弧线移动，抵达后市场用 0.13 个时间单位渐次显现响应；播放进度是纯函数，因此可暂停、回放或拖动到任意时刻手动探索。</p>
+
+      <h3>4 · 数据与识别范围</h3>
+      <p>地理底图来自 <strong>Natural Earth 1:110m land</strong>（经 world-atlas TopoJSON 解码为陆地点阵与海岸线）。自然语言输入为有限范围的本地规则解析：识别事件类型、方向与数字/程度词幅度，先展示识别结果再由你确认运行；不做联网请求，也不生成预设之外的新情景。</p>
+    </div>
+  </div>
+</div>
+
+<script src="js/three.min.js"></script>
+<script src="js/land-data.js"></script>
+<script src="js/model.js"></script>
+<script src="js/globe.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
